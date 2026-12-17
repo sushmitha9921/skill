@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logged Out - Skill Swap</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: 'Poppins', Arial, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .logout-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 36px 28px;
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .logout-card h2 {
+    margin: 0 0 10px 0;
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .logout-card p {
+    margin: 0 0 14px 0;
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+
+  .redirect-note {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+  }
+
+  .login-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 11px 18px;
+    background: #6a5acd;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s ease;
+  }
+
+  .login-btn:hover {
+    background: #7c6ee6;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="logout-card">
+  <h2>Logged Out</h2>
+  <p>You have been logged out</p>
+  <p class="redirect-note">Redirecting to login page in <span id="countdown">2</span> seconds...</p>
+  <a href="./login.html" id="loginNowBtn" class="login-btn">Go to Login Page</a>
+</div>
+
+<script>
+  // Clear active session while keeping registered users and saved profiles intact
+  localStorage.removeItem("skillswap_current_user");
+
+  let secondsLeft = 2;
+  const countdownEl = document.getElementById("countdown");
+
+  const timer = setInterval(() => {
+    secondsLeft -= 1;
+    if (secondsLeft <= 0) {
+      clearInterval(timer);
+      window.location.replace("./login.html");
+    } else {
+      countdownEl.textContent = secondsLeft;
+    }
+  }, 1000);
+
+  document.getElementById("loginNowBtn").addEventListener("click", function(e) {
+    e.preventDefault();
+    clearInterval(timer);
+    window.location.replace("./login.html");
+  });
+</script>
+
+</body>
+</html>

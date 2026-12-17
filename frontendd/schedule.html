@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Schedule Session - SkillSwap</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(120deg, #89f7fe, #66a6ff);
+    margin: 0;
+}
+
+.container {
+    width: 400px;
+    margin: 60px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+.success {
+    color: green;
+    text-align: center;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Schedule a Session</h2>
+
+    <form id="scheduleForm">
+        
+        <label>Select Peer</label>
+        <select id="peer" required>
+            <option value="">-- Select Peer --</option>
+            <option value="John">John</option>
+            <option value="Priya">Priya</option>
+            <option value="Rahul">Rahul</option>
+        </select>
+
+        <label>Select Skill</label>
+        <select id="skill" required>
+            <option value="">-- Select Skill --</option>
+            <option value="Web Development">Web Development</option>
+            <option value="UI/UX Design">UI/UX Design</option>
+            <option value="Machine Learning">Machine Learning</option>
+        </select>
+
+        <label>Date</label>
+        <input type="date" id="date" required>
+
+        <label>Time</label>
+        <input type="time" id="time" required>
+
+        <label>Mode</label>
+        <select id="mode" required>
+            <option value="">-- Select Mode --</option>
+            <option value="Online">Online</option>
+            <option value="Offline">Offline</option>
+        </select>
+
+        <button type="submit">Schedule</button>
+    </form>
+
+    <div id="message" class="success"></div>
+</div>
+
+<script>
+document.getElementById("scheduleForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    let peer = document.getElementById("peer").value;
+    let skill = document.getElementById("skill").value;
+    let date = document.getElementById("date").value;
+    let time = document.getElementById("time").value;
+    let mode = document.getElementById("mode").value;
+
+    document.getElementById("message").innerHTML =
+        "Session scheduled with <b>" + peer + "</b> for <b>" + skill + "</b> on <b>" + date + "</b> at <b>" + time + "</b> (" + mode + ")";
+
+    // Optional: send to backend here
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #F3F0FF;
+    color: #2D1A4A;
+    margin: 0;
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(90deg, #D6BCFA, #B794F4);
+    color: white;
+    border-radius: 0 0 10px 10px;
+}
+
+button, .btn-primary {
+    background: linear-gradient(90deg, #9F7AEA, #805AD5);
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+section {
+    margin: 20px auto;
+    background-color: #EDE9FE;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+input, textarea {
+    padding: 5px;
+    margin: 5px 0;
+    width: 95%;
+    border-radius: 5px;
+    border: 1px solid #B794F4;
+}

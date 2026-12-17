@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Profile - Skill Swap</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url('https://tse1.mm.bing.net/th/id/OIP.q_14dIEoHf8JU8z8TTxpWAHaEm?pid=Api&P=0&h=180') no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  .overlay {
+    background-color: rgba(0, 0, 0, 0.75);
+    min-height: 100vh;
+  }
+
+  header {
+    background-color: rgba(106, 90, 205, 0.9);
+    color: white;
+    padding: 12px;
+    text-align: center;
+    font-size: 18px;
+  }
+
+  .profile {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  form, .profile-card {
+    background: rgba(30, 30, 30, 0.95);
+    color: white;
+    padding: 22px;
+    border-radius: 10px;
+    width: 380px;
+    max-width: 92%;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.5);
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  form h2, .profile-card h2 {
+    text-align: center;
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 17px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0 10px 0;
+    border-radius: 6px;
+    border: 1px solid #555;
+    background: #222;
+    color: white;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  input::placeholder, textarea::placeholder {
+    color: #aaa;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    background-color: #6a5acd;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+
+  button:hover {
+    background-color: #836fff;
+  }
+
+  .secondary-btn {
+    background-color: #444;
+  }
+
+  .secondary-btn:hover {
+    background-color: #555;
+  }
+
+  .profile-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid #3a3a3a;
+  }
+
+  .profile-label {
+    color: #b8b2f5;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .profile-value {
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<header>
+  <h1 id="headerTitle">Setup Your Profile</h1>
+</header>
+
+<section class="profile">
+
+  <!-- Saved Profile View -->
+  <div id="profileView" class="profile-card hidden">
+    <h2>User Profile</h2>
+    <div id="profileDetails"></div>
+    <button type="button" id="editProfileBtn">Edit Profile</button>
+    <button type="button" id="continueBtn" class="secondary-btn">Go to Interests</button>
+  </div>
+
+  <!-- Profile Setup / Edit Form -->
+  <form id="profileForm">
+
+    <h2 id="formHeading">User Profile</h2>
+
+    Full Name:
+    <input type="text" id="fullname" required>
+
+    Email:
+    <input type="email" id="email" required>
+
+    Mobile Number:
+    <input type="tel" id="mobile" required>
+
+    Address:
+    <textarea id="address" required></textarea>
+
+    State:
+    <input type="text" id="state" required>
+
+    Residence Type:
+    <select id="residence" required>
+      <option value="">Select</option>
+      <option>Urban</option>
+      <option>Rural</option>
+    </select>
+
+    Current Status:
+    <select id="status" required>
+      <option value="">Select</option>
+      <option>Student</option>
+      <option>Working Professional</option>
+      <option>Freelancer</option>
+    </select>
+
+    Current Skills:
+    <input type="text" id="skills" placeholder="e.g. HTML, Java" required>
+
+    Skills to Learn:
+    <input type="text" id="wants" placeholder="e.g. Python, AI" required>
+
+    Interests:
+    <input type="text" id="interests">
+
+    Courses:
+    <textarea id="courses"></textarea>
+
+    Purpose:
+    <select id="purpose" required>
+      <option value="">Select</option>
+      <option>Connect with Peers</option>
+      <option>Find Skill Provider</option>
+      <option>Both</option>
+    </select>
+
+    <button type="submit" id="saveProfileBtn">Create Profile</button>
+    <button type="button" id="cancelEditBtn" class="secondary-btn hidden">Cancel</button>
+
+  </form>
+
+</section>
+
+</div>
+
+<script>
+  const currentUser = JSON.parse(localStorage.getItem("skillswap_current_user") || "null");
+  const allProfiles = JSON.parse(localStorage.getItem("skillswap_profiles") || "{}");
+
+  // Use logged-in username/email as key, or fallback to "default_user"
+  const profileKey = (currentUser && (currentUser.username || currentUser.email))
+    ? (currentUser.username || currentUser.email).toLowerCase()
+    : "default_user";
+
+  const existingProfile = allProfiles[profileKey] || JSON.parse(localStorage.getItem("profile") || "null");
+
+  const profileView = document.getElementById("profileView");
+  const profileDetails = document.getElementById("profileDetails");
+  const profileForm = document.getElementById("profileForm");
+  const headerTitle = document.getElementById("headerTitle");
+  const formHeading = document.getElementById("formHeading");
+  const saveProfileBtn = document.getElementById("saveProfileBtn");
+  const editProfileBtn = document.getElementById("editProfileBtn");
+  const cancelEditBtn = document.getElementById("cancelEditBtn");
+  const continueBtn = document.getElementById("continueBtn");
+
+  // Pre-fill email from logged-in user if available
+  if (currentUser && currentUser.email && !document.getElementById("email").value) {
+    document.getElementById("email").value = currentUser.email;
+  }
+
+  function renderProfileView(data) {
+    const fields = [
+      ["Full Name", data.fullname],
+      ["Email", data.email],
+      ["Mobile Number", data.mobile],
+      ["Address", data.address],
+      ["State", data.state],
+      ["Residence Type", data.residence],
+      ["Current Status", data.status],
+      ["Current Skills", data.skills],
+      ["Skills to Learn", data.wants],
+      ["Interests", data.interests || "Not specified"],
+      ["Courses", data.courses || "Not specified"],
+      ["Purpose", data.purpose]
+    ];
+
+    profileDetails.innerHTML = fields.map(([label, val]) =>
+      `<div class="profile-row"><span class="profile-label">${label}:</span><span class="profile-value">${val}</span></div>`
+    ).join("");
+
+    headerTitle.textContent = "Your Profile";
+    profileForm.classList.add("hidden");
+    profileView.classList.remove("hidden");
+  }
+
+  function populateFormForEdit(data) {
+    document.getElementById("fullname").value = data.fullname || "";
+    document.getElementById("email").value = data.email || "";
+    document.getElementById("mobile").value = data.mobile || "";
+    document.getElementById("address").value = data.address || "";
+    document.getElementById("state").value = data.state || "";
+    document.getElementById("residence").value = data.residence || "";
+    document.getElementById("status").value = data.status || "";
+    document.getElementById("skills").value = data.skills || "";
+    document.getElementById("wants").value = data.wants || "";
+    document.getElementById("interests").value = data.interests || "";
+    document.getElementById("courses").value = data.courses || "";
+    document.getElementById("purpose").value = data.purpose || "";
+
+    headerTitle.textContent = "Edit Your Profile";
+    formHeading.textContent = "Update Profile";
+    saveProfileBtn.textContent = "Save Changes";
+    cancelEditBtn.classList.remove("hidden");
+    profileView.classList.add("hidden");
+    profileForm.classList.remove("hidden");
+  }
+
+  // Show saved profile automatically if already created
+  if (existingProfile) {
+    renderProfileView(existingProfile);
+  }
+
+  editProfileBtn.addEventListener("click", function() {
+    const latestProfiles = JSON.parse(localStorage.getItem("skillswap_profiles") || "{}");
+    const latestData = latestProfiles[profileKey] || existingProfile;
+    if (latestData) {
+      populateFormForEdit(latestData);
+    }
+  });
+
+  cancelEditBtn.addEventListener("click", function() {
+    const latestProfiles = JSON.parse(localStorage.getItem("skillswap_profiles") || "{}");
+    const latestData = latestProfiles[profileKey] || existingProfile;
+    if (latestData) {
+      renderProfileView(latestData);
+    }
+  });
+
+  continueBtn.addEventListener("click", function() {
+    window.location.href = "./interest.html";
+  });
+
+  profileForm.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const profileData = {
+      fullname: document.getElementById("fullname").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      mobile: document.getElementById("mobile").value.trim(),
+      address: document.getElementById("address").value.trim(),
+      state: document.getElementById("state").value.trim(),
+      residence: document.getElementById("residence").value,
+      status: document.getElementById("status").value,
+      skills: document.getElementById("skills").value.trim(),
+      wants: document.getElementById("wants").value.trim(),
+      interests: document.getElementById("interests").value.trim(),
+      courses: document.getElementById("courses").value.trim(),
+      purpose: document.getElementById("purpose").value
+    };
+
+    const updatedProfiles = JSON.parse(localStorage.getItem("skillswap_profiles") || "{}");
+    updatedProfiles[profileKey] = profileData;
+    localStorage.setItem("skillswap_profiles", JSON.stringify(updatedProfiles));
+    localStorage.setItem("profile", JSON.stringify(profileData));
+
+    alert("Profile Saved Successfully!");
+    window.location.replace("./interest.html");
+  });
+</script>
+
+</body>
+</html>

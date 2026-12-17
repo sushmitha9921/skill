@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Select Your Interests</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+
+    /* Background Image */
+    background: url('https://tse3.mm.bing.net/th/id/OIP.uOK1halOwtht9e7av7Q8oAHaFj?pid=Api&P=0&h=180') no-repeat center center fixed;
+    background-size: cover;
+  }
+
+  /* Dark overlay */
+  .overlay {
+    background-color: rgba(0, 0, 0, 0.7);
+    min-height: 100vh;
+    color: white;
+  }
+
+  header {
+    text-align: center;
+    padding: 20px;
+    background-color: rgba(106, 90, 205, 0.9);
+  }
+
+  .container {
+    max-width: 900px;
+    margin: auto;
+    padding: 30px;
+    text-align: center;
+  }
+
+  h2 {
+    margin-top: 20px;
+  }
+
+  /* Buttons */
+  .options button {
+    margin: 10px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background-color: #6a5acd;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .options button:hover {
+    background-color: #836fff;
+  }
+
+  /* Skill grid */
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .skills label {
+    background-color: rgba(255,255,255,0.1);
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: block;
+    text-align: left;
+  }
+
+  .skills input {
+    margin-right: 8px;
+  }
+
+  /* Submit button */
+  .submit-btn {
+    margin-top: 30px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    background-color: #6a5acd;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .submit-btn:hover {
+    background-color: #836fff;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<header>
+  <h1>What Do You Want To Do?</h1>
+</header>
+
+<div class="container">
+
+  <!-- Choice Section -->
+  <h2>Select Your Preference</h2>
+
+  <div class="options">
+    <button onclick="setChoice('Learn')">Learn a Skill</button>
+    <button onclick="setChoice('Teach')">Teach a Skill</button>
+    <button onclick="setChoice('Both')">Both</button>
+  </div>
+
+  <!-- Skills Section -->
+  <h2>Select Your Areas of Interest</h2>
+
+  <form id="interestForm">
+
+    <div class="skills">
+
+      <label><input type="checkbox" value="Coding"> Coding</label>
+      <label><input type="checkbox" value="Curriculum Learning"> Curriculum Learning</label>
+      <label><input type="checkbox" value="Teaching"> Teaching</label>
+      <label><input type="checkbox" value="Drawing"> Drawing</label>
+      <label><input type="checkbox" value="Music"> Music</label>
+      <label><input type="checkbox" value="Cooking"> Cooking</label>
+      <label><input type="checkbox" value="Influencing"> Influencing Skills</label>
+      <label><input type="checkbox" value="Marketing"> Marketing Skills</label>
+      <label><input type="checkbox" value="Trade"> Trade Skills</label>
+      <label><input type="checkbox" value="Tailoring"> Tailoring Skills</label>
+      <label><input type="checkbox" value="Photography"> Photography</label>
+      <label><input type="checkbox" value="Public Speaking"> Public Speaking</label>
+      <label><input type="checkbox" value="Fitness"> Fitness</label>
+      <label><input type="checkbox" value="Other"> Other Skills</label>
+
+    </div>
+
+    <button type="submit" class="submit-btn">Continue</button>
+
+  </form>
+
+</div>
+
+</div>
+
+<script>
+  let userChoice = "";
+
+  // Set user choice
+  function setChoice(choice) {
+    userChoice = choice;
+    alert("You selected: " + choice);
+  }
+
+  // Form submission
+  document.getElementById("interestForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const selectedSkills = [];
+
+    document.querySelectorAll("input[type=checkbox]:checked").forEach(skill => {
+      selectedSkills.push(skill.value);
+    });
+
+    const data = {
+      choice: userChoice,
+      interests: selectedSkills
+    };
+
+    console.log("Saved Interest:", data);
+
+    // Save data
+    localStorage.setItem("interest", JSON.stringify(data));
+
+    alert("Preferences Saved!");
+
+    // Redirect to dashboard
+    window.location.href = "dashboard.html";
+
+    // Better:
+    // window.location.replace("dashboard.html");
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Swap - About</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background: url('https://framerusercontent.com/assets/2rbAMFubYkXWpOT2iNmb9bZzUg.png') no-repeat center center fixed;
+      background-size: cover;
+    }
+
+    .section-overlay {
+      background-color: rgba(0,0,0,0.5);
+      padding: 60px 20px;
+      border-radius: 15px;
+      max-width: 1000px;
+      margin: 40px auto;
+    }
+
+    h1 { font-size: 3em; margin-bottom: 20px; color: #ffebcd; }
+    h2 { font-size: 2em; margin-bottom: 20px; color: #f0f8ff; }
+    p { font-size: 1.2em; line-height: 1.6; margin-bottom: 20px; }
+
+    .btn-primary {
+      background-color: #6a5acd;
+      color: #fff;
+      border: none;
+      padding: 15px 30px;
+      font-size: 1.1em;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background-color: #836fff; }
+
+    .info-section, .connect-section, .peer-section {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; color: #fff;
+    }
+    .info-section img, .connect-section img, .peer-section img {
+      max-width: 400px; width: 100%; border-radius: 15px; margin: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .info-section .text, .connect-section .text, .peer-section .text { max-width: 500px; margin: 20px; }
+    .info-section .text h2, .connect-section .text h2, .peer-section .text h2 { color: #6a5acd; }
+    .info-section .text p, .connect-section .text p, .peer-section .text p { color: #fff; }
+
+    .review-section { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 80px 20px; margin: 40px auto; max-width: 1000px; }
+    .review-card {
+      background-color: rgba(255,255,255,0.1); padding: 20px 30px; margin: 20px; border-radius: 12px;
+      max-width: 700px; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .review-card p { font-size: 1.1em; color: #fff; line-height: 1.6; }
+    .review-card h3 { margin-top: 10px; font-size: 1.2em; color: #ffd700; }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 2.2em; } h2 { font-size: 1.5em; } p { font-size: 1em; }
+      .info-section, .connect-section, .peer-section { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero Section -->
+  <section class="section-overlay">
+    <h1>Skill Swap</h1>
+    <h2>Welcome to Skill Swap</h2>
+    <p>
+      Skill Swap is a platform designed to connect learners and skill providers seamlessly. 
+      Discover new skills, share your knowledge, and grow together with a community passionate about learning.
+    </p>
+    <p>Start your journey now:</p>
+    <a href="login.html" class="btn-primary">Register / Login</a>
+  </section>
+
+  <!-- Info Section -->
+  <section class="info-section section-overlay">
+    <img src="https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/003/257/070/datas/original.jpg" alt="Skill Learning Info">
+    <div class="text">
+      <h2>How It Works</h2>
+      <p>
+        Skill Swap allows users to find mentors or learners based on skills. You can request a skill, 
+        share your knowledge, or join skill sessions that fit your schedule. The platform encourages a 
+        collaborative learning environment where everyone can grow together.
+      </p>
+      <p>
+        Track your progress, get recommendations, and connect with like-minded learners and experts in your field. 
+        Learning has never been more engaging and interactive.
+      </p>
+    </div>
+  </section>
+
+  <!-- Connect Section -->
+  <section class="connect-section section-overlay">
+    <img src="https://tse2.mm.bing.net/th/id/OIP.Jp6c9c3iDHBsI9yK89ua4QHaDt?pid=Api&P=0&h=180" alt="Connecting People">
+    <div class="text">
+      <h2>Connecting People</h2>
+      <p>
+        Skill Swap emphasizes the importance of connecting people to learn new things, explore opportunities, 
+        and share knowledge. By building meaningful connections, learners and mentors can grow together, 
+        creating a community where learning never stops.
+      </p>
+    </div>
+  </section>
+
+  <!-- Peer Support Section -->
+  <section class="peer-section section-overlay">
+    <img src="https://wellbeinginfo.org/wp-content/uploads/2023/08/Beige-Support-Others-Motivation-Card-Instagram-Post--1024x512.png" alt="Peer Support">
+    <div class="text">
+      <h2>Peer Support in Action</h2>
+      <p>
+        Skill Swap promotes peer-to-peer support where users help each other learn new skills, explore opportunities, 
+        and share their knowledge. This role-play of collaboration encourages teamwork, mentorship, and meaningful connections.
+      </p>
+    </div>
+  </section>
+
+  <!-- Review Section -->
+  <section class="review-section section-overlay">
+    <h2>What Our Users Say</h2>
+
+    <div class="review-card">
+      <p>"Skill Swap has completely transformed the way I learn new skills. The community is amazing, and the platform is so easy to use!"</p>
+      <h3>- Ananya S.</h3>
+    </div>
+
+    <div class="review-card"> 
+      <p>"I found a mentor for coding within days! Skill Swap makes connecting and learning simple and fun."</p>
+      <h3>- Rohan K.</h3>
+    </div>
+
+    <div class="review-card">
+      <p>"Sharing my skills with others has been a rewarding experience. The feedback and growth opportunities are incredible."</p>
+      <h3>- Priya M.</h3>
+    </div>
+  </section>
+
+  <!-- Continue Button -->
+  <section class="section-overlay" style="text-align: center;">
+    <a href="login.html" class="btn-primary">Continue</a>
+  </section>
+
+</body>
+</html>8

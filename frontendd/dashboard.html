@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSwap Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-obsidian: #050814;
+  --card-surface: rgba(13, 19, 38, 0.72);
+  --card-border: rgba(129, 140, 248, 0.22);
+  --neon-blue: #38bdf8;
+  --neon-purple: #a855f7;
+  --neon-emerald: #10b981;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', Arial, sans-serif;
+  background: radial-gradient(ellipse at top, #0f172a 0%, #050814 55%, #02040a 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* LIVE INTERACTIVE STARFIELD + PARTICLE CANVAS */
+#networkCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* AURORA TOP GLOW */
+.aurora-glow {
+  position: fixed;
+  top: -180px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 360px;
+  background: radial-gradient(ellipse at center, rgba(168, 85, 247, 0.22) 0%, rgba(56, 189, 248, 0.14) 45%, transparent 75%);
+  filter: blur(50px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* NAVBAR */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 26px;
+  background: rgba(5, 8, 20, 0.75);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+.navbar h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  background: linear-gradient(90deg, #f8fafc 0%, #38bdf8 50%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.nav-icons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nav-icons span {
+  cursor: pointer;
+  font-size: 20px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.nav-icons span:hover {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.8));
+}
+.nav-profile-btn {
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
+  transition: all 0.25s ease;
+}
+.nav-profile-btn:hover {
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.7);
+  transform: translateY(-1px);
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  left: -260px;
+  top: 0;
+  width: 260px;
+  height: 100%;
+  background: rgba(5, 8, 20, 0.94);
+  backdrop-filter: blur(22px);
+  border-right: 1px solid rgba(168, 85, 247, 0.28);
+  padding: 22px;
+  transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: auto;
+  z-index: 30;
+}
+.sidebar.active { left: 0; }
+.sidebar h3 {
+  color: #64748b;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  margin-top: 22px;
+}
+.sidebar a {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+.sidebar a:hover {
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.22), rgba(168, 85, 247, 0.12));
+  border-color: rgba(168, 85, 247, 0.4);
+  color: #ffffff;
+  padding-left: 16px;
+}
+
+/* SEARCH */
+.search-bar {
+  display: flex;
+  justify-content: center;
+  margin: 28px 20px 12px 20px;
+}
+.search-bar input {
+  width: 50%;
+  min-width: 220px;
+  padding: 13px 20px;
+  border-radius: 999px 0 0 999px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  border-right: none;
+  background: rgba(13, 19, 38, 0.8);
+  backdrop-filter: blur(12px);
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.25s ease;
+}
+.search-bar input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.3);
+}
+.search-bar button {
+  padding: 13px 24px;
+  border-radius: 0 999px 999px 0;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: white;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.search-bar button:hover {
+  background: linear-gradient(135deg, #06b6d4, #a855f7);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.45);
+}
+
+/* PEERS */
+.container { padding: 20px; max-width: 1140px; margin: 0 auto; }
+
+#title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: #f1f5f9;
+  margin-bottom: 18px;
+}
+
+.req-toast {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid #10b981;
+  color: #a7f3d0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  backdrop-filter: blur(10px);
+}
+
+.peers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+  gap: 22px;
+}
+
+.empty-search {
+  grid-column: 1 / -1;
+  background: var(--card-surface);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 28px;
+  text-align: center;
+  color: #cbd5e1;
+}
+
+/* OBSIDIAN GLASS PEER CARDS */
+.card {
+  background: var(--card-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 22px 18px;
+  border-radius: 18px;
+  text-align: center;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  position: relative;
+  overflow: hidden;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.5), rgba(168, 85, 247, 0.5), transparent 60%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.card:hover::after {
+  opacity: 1;
+}
+.card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 18px 42px rgba(88, 28, 135, 0.3);
+}
+
+.avatar-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  margin: 0 auto 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.5);
+}
+
+.card h3 {
+  margin: 8px 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.peer-skills {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: #7dd3fc;
+  margin: 6px 0 8px 0;
+}
+
+.status { font-size: 12.5px; margin: 4px 0; }
+.status.online { color: #34d399; }
+.status.away { color: #fbbf24; }
+.status.offline { color: #94a3b8; }
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+button.card-btn {
+  padding: 8px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: white;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+button.card-btn:hover {
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.65);
+  transform: scale(1.04);
+}
+button.connect-btn {
+  background: linear-gradient(135deg, #059669, #10b981);
+}
+button.connect-btn:hover {
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.65);
+}
+
+/* MY PROFILE SECTION */
+#myProfileSection {
+  max-width: 820px;
+  margin: 0 auto;
+}
+.profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.profile-header h2 { margin: 0; }
+.btn-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-action {
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  color: white;
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+}
+.btn-action:hover { box-shadow: 0 0 18px rgba(168, 85, 247, 0.5); }
+.btn-back { background: rgba(30, 41, 59, 0.85); color: #f8fafc; }
+.btn-back:hover { background: #334155; }
+
+.profile-card {
+  background: var(--card-surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4);
+}
+.profile-card h3 {
+  margin: 0 0 12px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #c084fc;
+  text-transform: uppercase;
+}
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.info-box {
+  background: rgba(5, 8, 20, 0.7);
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  border-radius: 10px;
+  padding: 12px;
+}
+.info-label {
+  font-size: 11px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.info-val {
+  font-size: 14px;
+  color: #f8fafc;
+  word-break: break-word;
+}
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pill {
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid #a855f7;
+  color: #f3e8ff;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.pill.learn {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+.pill.interest {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.field { display: flex; flex-direction: column; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+.field input, .field select, .field textarea {
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  background: rgba(5, 8, 20, 0.85);
+  color: white;
+  font-family: inherit;
+  font-size: 13px;
+}
+.field textarea { min-height: 66px; resize: vertical; }
+.save-note {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid #10b981;
+  color: #a7f3d0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.hidden { display: none !important; }
+</style>
+</head>
+
+<body>
+
+<canvas id="networkCanvas"></canvas>
+<div class="aurora-glow"></div>
+
+<div class="navbar">
+  <h2>SkillSwap 🚀</h2>
+  <div class="nav-icons">
+    <button type="button" class="nav-profile-btn" onclick="openMyProfile('view')">My Profile</button>
+    <span onclick="goHome()" title="Home">🏠</span>
+    <span onclick="toggleSidebar()" title="Menu">👤</span>
+  </div>
+</div>
+
+<div class="sidebar" id="sidebar">
+  <h3>Profile</h3>
+  <a onclick="loadPage('profile')">View Profile</a>
+  <a onclick="loadPage('edit')">Edit Profile</a>
+
+  <h3>Connections</h3>
+  <a onclick="loadPage('connections')">My Connections</a>
+  <a onclick="loadPage('requests')">Requests</a>
+
+  <h3>Learning</h3>
+  <a onclick="loadPage('courses')">Courses</a>
+  <a onclick="loadPage('progress')">Progress</a>
+
+  <h3>Account</h3>
+  <a onclick="loadPage('logout')">Logout</a>
+</div>
+
+<!-- PEERS HOME VIEW -->
+<div id="peersSection">
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search skills (Python, Cooking, Music...)">
+    <button type="button" onclick="searchPeers()">Search</button>
+  </div>
+
+  <div class="container">
+    <div id="reqStatusBanner" class="req-toast hidden"></div>
+    <h2 id="title">✨ Suggested Peers</h2>
+    <div class="peers" id="peerContainer"></div>
+  </div>
+</div>
+
+<!-- MY PROFILE SECTION INSIDE DASHBOARD -->
+<div id="myProfileSection" class="container hidden">
+  <div class="profile-header">
+    <div>
+      <h2>My Profile</h2>
+      <p id="profileSubtitle" style="margin:4px 0 0 0; font-size:13px; color:#94a3b8;"></p>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn-action" id="dashEditBtn" onclick="openMyProfile('edit')">Edit Profile</button>
+      <button type="button" class="btn-action btn-back" onclick="goHome()">Back to Peers</button>
+    </div>
+  </div>
+
+  <div id="dashSaveBanner" class="save-note hidden">Profile details saved!</div>
+
+  <div id="dashProfileDetails">
+    <div class="profile-card">
+      <h3>Personal & Contact Details</h3>
+      <div class="info-grid">
+        <div class="info-box"><div class="info-label">Full Name</div><div class="info-val" id="dFullname">-</div></div>
+        <div class="info-box"><div class="info-label">Username</div><div class="info-val" id="dUsername">-</div></div>
+        <div class="info-box"><div class="info-label">Email</div><div class="info-val" id="dEmail">-</div></div>
+        <div class="info-box"><div class="info-label">Mobile Number</div><div class="info-val" id="dMobile">-</div></div>
+        <div class="info-box"><div class="info-label">State</div><div class="info-val" id="dState">-</div></div>
+        <div class="info-box"><div class="info-label">Residence Type</div><div class="info-val" id="dResidence">-</div></div>
+        <div class="info-box" style="grid-column:1 / -1;"><div class="info-label">Address</div><div class="info-val" id="dAddress">-</div></div>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <h3>Status, Courses & Purpose</h3>
+      <div class="info-grid">
+        <div class="info-box"><div class="info-label">Current Status</div><div class="info-val" id="dStatus">-</div></div>
+        <div class="info-box"><div class="info-label">Purpose</div><div class="info-val" id="dPurpose">-</div></div>
+        <div class="info-box" style="grid-column:1 / -1;"><div class="info-label">Courses</div><div class="info-val" id="dCourses">-</div></div>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <h3>Skills & Selected Interests</h3>
+      <div class="info-grid">
+        <div class="info-box"><div class="info-label">Current Skills</div><div class="badge-row" id="dSkills"></div></div>
+        <div class="info-box"><div class="info-label">Skills to Learn</div><div class="badge-row" id="dWants"></div></div>
+        <div class="info-box" style="grid-column:1 / -1;"><div class="info-label">Interest Choices</div><div class="badge-row" id="dInterests"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <form id="dashEditForm" class="profile-card hidden">
+    <h3>Edit Profile & Interests</h3>
+    <div class="edit-grid">
+      <div class="field"><label for="eFullname">Full Name</label><input type="text" id="eFullname" required></div>
+      <div class="field"><label for="eEmail">Email</label><input type="email" id="eEmail" required></div>
+      <div class="field"><label for="eMobile">Mobile Number</label><input type="tel" id="eMobile" required></div>
+      <div class="field"><label for="eState">State</label><input type="text" id="eState" required></div>
+      <div class="field">
+        <label for="eResidence">Residence Type</label>
+        <select id="eResidence" required>
+          <option value="">Select</option>
+          <option value="Urban">Urban</option>
+          <option value="Rural">Rural</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="eStatus">Current Status</label>
+        <select id="eStatus" required>
+          <option value="">Select</option>
+          <option value="Student">Student</option>
+          <option value="Working Professional">Working Professional</option>
+          <option value="Freelancer">Freelancer</option>
+        </select>
+      </div>
+      <div class="field full"><label for="eAddress">Address</label><textarea id="eAddress" required></textarea></div>
+      <div class="field"><label for="eSkills">Current Skills (comma-separated)</label><input type="text" id="eSkills" required></div>
+      <div class="field"><label for="eWants">Skills to Learn (comma-separated)</label><input type="text" id="eWants" required></div>
+      <div class="field full"><label for="eInterests">Interest Choices (comma-separated)</label><input type="text" id="eInterests" placeholder="e.g. Web Development, AI, Music"></div>
+      <div class="field">
+        <label for="ePurpose">Purpose</label>
+        <select id="ePurpose" required>
+          <option value="">Select</option>
+          <option value="Connect with Peers">Connect with Peers</option>
+          <option value="Find Skill Provider">Find Skill Provider</option>
+          <option value="Both">Both</option>
+        </select>
+      </div>
+      <div class="field full"><label for="eCourses">Courses</label><textarea id="eCourses"></textarea></div>
+    </div>
+
+    <div class="btn-group" style="margin-top:16px;">
+      <button type="submit" class="btn-action">Save Changes</button>
+      <button type="button" class="btn-action btn-back" onclick="openMyProfile('view')">Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+/* INTERACTIVE STARFIELD + PARTICLE CONSTELLATION BACKGROUND */
+(function initNetworkBackground() {
+  const canvas = document.getElementById("networkCanvas");
+  const ctx = canvas.getContext("2d");
+  let width, height, particles, stars;
+  const mouse = { x: null, y: null, radius: 150 };
+
+  window.addEventListener("mousemove", (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+
+  window.addEventListener("mouseout", () => {
+    mouse.x = null;
+    mouse.y = null;
+  });
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+
+    const starCount = Math.min(260, Math.floor((width * height) / 5500));
+    stars = Array.from({ length: starCount }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: Math.random() * 1.4 + 0.4,
+      baseAlpha: Math.random() * 0.65 + 0.2,
+      twinkleSpeed: Math.random() * 0.025 + 0.008,
+      phase: Math.random() * Math.PI * 2,
+      tint: Math.random() > 0.75
+        ? (Math.random() > 0.5 ? "186, 230, 253" : "233, 213, 255")
+        : "248, 250, 252"
+    }));
+
+    const count = Math.min(75, Math.floor((width * height) / 18000));
+    particles = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      size: Math.random() * 2 + 1.2,
+      color: Math.random() > 0.5 ? "rgba(56, 189, 248, 0.75)" : "rgba(168, 85, 247, 0.75)"
+    }));
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    for (let s = 0; s < stars.length; s++) {
+      const star = stars[s];
+      star.phase += star.twinkleSpeed;
+      const alpha = Math.max(
+        0.08,
+        Math.min(1, star.baseAlpha + Math.sin(star.phase) * 0.3)
+      );
+
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${star.tint}, ${alpha})`;
+      ctx.fill();
+    }
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0 || p.x > width) p.vx *= -1;
+      if (p.y < 0 || p.y > height) p.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+
+      for (let j = i + 1; j < particles.length; j++) {
+        const p2 = particles[j];
+        const dx = p.x - p2.x;
+        const dy = p.y - p2.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < 135) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(129, 140, 248, ${0.22 * (1 - dist / 135)})`;
+          ctx.lineWidth = 0.8;
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      }
+
+      if (mouse.x !== null && mouse.y !== null) {
+        const mdx = p.x - mouse.x;
+        const mdy = p.y - mouse.y;
+        const mdist = Math.hypot(mdx, mdy);
+
+        if (mdist < mouse.radius) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(56, 189, 248, ${0.45 * (1 - mdist / mouse.radius)})`;
+          ctx.lineWidth = 1.1;
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("resize", resize);
+  resize();
+  animate();
+})();
+
+const peers = [
+  { name: "Aarav Sharma", city: "Bengaluru", skills: ["Python", "Java"], color: "#2563eb", status: "online" },
+  { name: "Ananya Iyer", city: "Chennai", skills: ["South Indian Cooking", "Drawing"], color: "#7c3aed", status: "online" },
+  { name: "Rohan Kulkarni", city: "Pune", skills: ["Web Dev", "React"], color: "#0284c7", status: "away" },
+  { name: "Priya Nair", city: "Kochi", skills: ["UI/UX", "Figma"], color: "#db2777", status: "offline" },
+  { name: "Karthik Reddy", city: "Hyderabad", skills: ["Digital Marketing"], color: "#059669", status: "online" },
+  { name: "Divya Menon", city: "Mysuru", skills: ["Carnatic Music", "Singing"], color: "#9333ea", status: "away" },
+  { name: "Vikramaditya Joshi", city: "Mumbai", skills: ["Python", "AI"], color: "#1d4ed8", status: "offline" },
+  { name: "Sneha Deshmukh", city: "Nagpur", skills: ["Yoga", "Meditation"], color: "#0d9488", status: "online" },
+  { name: "Siddharth Rao", city: "Bengaluru", skills: ["Java", "Spring Boot"], color: "#4f46e5", status: "away" },
+  { name: "Kavya Hegde", city: "Mangaluru", skills: ["Graphic Design"], color: "#e11d48", status: "offline" },
+  { name: "Aditya Verma", city: "Delhi", skills: ["C++", "DSA"], color: "#0369a1", status: "online" },
+  { name: "Meera Krishnan", city: "Coimbatore", skills: ["Classical Dance", "Music"], color: "#c026d3", status: "offline" },
+  { name: "Suresh Babu", city: "Visakhapatnam", skills: ["Personal Finance", "Excel"], color: "#15803d", status: "away" },
+  { name: "Nandini Gowda", city: "Hubballi", skills: ["HTML", "CSS", "JavaScript"], color: "#6d28d9", status: "online" },
+  { name: "Manoj Kumar", city: "Patna", skills: ["Machine Learning", "Data Science"], color: "#1e40af", status: "away" },
+  { name: "Pooja Malhotra", city: "Chandigarh", skills: ["Biology", "Tutoring"], color: "#be185d", status: "offline" }
+];
+
+const STATUS_META = {
+  online: { icon: "🟢", label: "Online" },
+  away: { icon: "🟡", label: "Away" },
+  offline: { icon: "⚫", label: "Offline" }
+};
+
+function getPeerStatusMeta(peer) {
+  const key = (peer && peer.status) ? String(peer.status).toLowerCase() : "offline";
+  return STATUS_META[key] ? { key, ...STATUS_META[key] } : { key: "offline", ...STATUS_META.offline };
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("active");
+}
+
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("active");
+}
+
+function getInitials(name) {
+  return name.split(" ").map(part => part[0]).join("").slice(0, 2).toUpperCase();
+}
+
+function sendRequestToPeer(index) {
+  const peer = peers[index] || peers[0];
+  const skill = (peer.skills && peer.skills[0]) || "Skill Swap";
+
+  let requestedTo = JSON.parse(localStorage.getItem("requestedTo")) || [];
+  const exists = requestedTo.some(item => item.name === peer.name && item.skill === skill);
+
+  if (!exists) {
+    requestedTo.push({
+      name: peer.name,
+      skill: skill,
+      sentAt: new Date().toLocaleDateString()
+    });
+    localStorage.setItem("requestedTo", JSON.stringify(requestedTo));
+  }
+
+  const banner = document.getElementById("reqStatusBanner");
+  banner.innerText = `Request sent to ${peer.name} for ${skill}`;
+  banner.classList.remove("hidden");
+}
+
+function displayPeers(list, emptyMessage) {
+  const container = document.getElementById("peerContainer");
+  if (!container) return;
+
+  if (!list.length) {
+    container.innerHTML = `<div class="empty-search">${emptyMessage || "No matching peers found."}</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(peer => {
+    const idx = peers.indexOf(peer);
+    const st = getPeerStatusMeta(peer);
+    return `
+      <div class="card">
+        <div class="avatar-circle" style="background:${peer.color};">${getInitials(peer.name)}</div>
+        <h3>${peer.name}</h3>
+        <p style="font-size:12px;color:#cbd5e1;margin:2px 0;">📍 ${peer.city}</p>
+        <p class="peer-skills">${peer.skills.join(" • ")}</p>
+        <p class="status ${st.key}">${st.icon} ${st.label}</p>
+        <div class="card-actions">
+          <button type="button" class="card-btn connect-btn" onclick="sendRequestToPeer(${idx})">Connect</button>
+          <button type="button" class="card-btn" onclick="viewProfileByIndex(${idx})">View Profile</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function showSuggestions() {
+  const titleEl = document.getElementById("title");
+  if (titleEl) titleEl.innerText = "✨ Suggested Peers";
+  displayPeers(peers.slice(0, 8));
+}
+
+function searchPeers() {
+  const rawInput = document.getElementById("searchInput").value.trim();
+  const input = rawInput.toLowerCase();
+  if (!input) {
+    showSuggestions();
+    return;
+  }
+
+  document.getElementById("title").innerText = `🔍 Search Results for "${rawInput}"`;
+
+  const results = peers.filter(p =>
+    p.skills.some(skill => skill.toLowerCase().includes(input)) ||
+    p.name.toLowerCase().includes(input) ||
+    p.city.toLowerCase().includes(input)
+  );
+
+  displayPeers(results, `No peers found matching "${rawInput}".`);
+}
+
+function viewProfileByIndex(index) {
+  const peer = peers[index] || peers[0];
+  const st = getPeerStatusMeta(peer);
+  localStorage.setItem("selectedPeer", JSON.stringify({
+    ...peer,
+    statusLabel: `${st.icon} ${st.label}`
+  }));
+  window.location.href = "peer.html";
+}
+
+function goHome() {
+  closeSidebar();
+  document.getElementById("myProfileSection").classList.add("hidden");
+  document.getElementById("peersSection").classList.remove("hidden");
+  document.getElementById("searchInput").value = "";
+  showSuggestions();
+}
+
+/* MY PROFILE HELPERS */
+function safeRead(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (err) {
+    return localStorage.getItem(key) || fallback;
+  }
+}
+
+function toList(val) {
+  if (!val) return [];
+  if (Array.isArray(val)) return val.map(v => String(v).trim()).filter(Boolean);
+  return String(val).split(",").map(v => v.trim()).filter(Boolean);
+}
+
+function getCurrentUser() {
+  const curr = safeRead("skillswap_current_user", null);
+  if (curr) return curr;
+  const users = safeRead("skillswap_users", []);
+  return Array.isArray(users) && users.length ? users[users.length - 1] : null;
+}
+
+function getProfileKey(user) {
+  if (user && (user.username || user.email)) {
+    return (user.username || user.email).toLowerCase();
+  }
+  return "default_user";
+}
+
+function getInterestsList(key) {
+  const map = safeRead("skillswap_interests", {});
+  const fromMap = (map && typeof map === "object")
+    ? (map[key] || map["default_user"] || Object.values(map)[0])
+    : null;
+  const sources = [
+    fromMap,
+    safeRead("selectedInterests", null),
+    safeRead("userInterests", null),
+    safeRead("interests", null)
+  ];
+  for (const s of sources) {
+    const list = toList(s);
+    if (list.length) return list;
+  }
+  return [];
+}
+
+function getUserProfileData() {
+  const user = getCurrentUser();
+  const key = getProfileKey(user);
+  const profiles = safeRead("skillswap_profiles", {});
+  let stored = null;
+
+  if (profiles && typeof profiles === "object") {
+    stored = profiles[key] || profiles["default_user"] || Object.values(profiles)[0] || null;
+  }
+  if (!stored) {
+    stored = safeRead("profile", null);
+  }
+
+  const interests = [
+    ...new Set([...toList(stored && stored.interests), ...getInterestsList(key)])
+  ];
+
+  return Object.assign({
+    fullname: (user && user.name) || "",
+    email: (user && user.email) || "",
+    mobile: "",
+    address: "",
+    state: "",
+    residence: "",
+    status: "",
+    skills: "",
+    wants: "",
+    interests: interests.join(", "),
+    courses: "",
+    purpose: ""
+  }, stored || {}, { interests: interests.join(", ") });
+}
+
+function renderPills(elId, items, cls) {
+  const el = document.getElementById(elId);
+  if (!items.length) {
+    el.innerHTML = '<span style="color:#94a3b8;font-size:13px;">None added yet</span>';
+    return;
+  }
+  el.innerHTML = items.map(item => {
+    const safe = item.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return `<span class="pill ${cls || ""}">${safe}</span>`;
+  }).join("");
+}
+
+function openMyProfile(mode) {
+  closeSidebar();
+  document.getElementById("peersSection").classList.add("hidden");
+  document.getElementById("myProfileSection").classList.remove("hidden");
+  document.getElementById("dashSaveBanner").classList.add("hidden");
+
+  const user = getCurrentUser();
+  const username = (user && user.username) ? user.username : "Member";
+  const data = getUserProfileData();
+
+  document.getElementById("profileSubtitle").innerText = `Logged in as @${username}`;
+
+  if (mode === "edit") {
+    document.getElementById("dashProfileDetails").classList.add("hidden");
+    document.getElementById("dashEditForm").classList.remove("hidden");
+
+    document.getElementById("eFullname").value = data.fullname || "";
+    document.getElementById("eEmail").value = data.email || "";
+    document.getElementById("eMobile").value = data.mobile || "";
+    document.getElementById("eState").value = data.state || "";
+    document.getElementById("eResidence").value = data.residence || "";
+    document.getElementById("eStatus").value = data.status || "";
+    document.getElementById("eAddress").value = data.address || "";
+    document.getElementById("eSkills").value = data.skills || "";
+    document.getElementById("eWants").value = data.wants || "";
+    document.getElementById("eInterests").value = data.interests || "";
+    document.getElementById("ePurpose").value = data.purpose || "";
+    document.getElementById("eCourses").value = data.courses || "";
+    return;
+  }
+
+  document.getElementById("dashEditForm").classList.add("hidden");
+  document.getElementById("dashProfileDetails").classList.remove("hidden");
+
+  document.getElementById("dFullname").innerText = data.fullname || "-";
+  document.getElementById("dUsername").innerText = username;
+  document.getElementById("dEmail").innerText = data.email || "-";
+  document.getElementById("dMobile").innerText = data.mobile || "-";
+  document.getElementById("dState").innerText = data.state || "-";
+  document.getElementById("dResidence").innerText = data.residence || "-";
+  document.getElementById("dAddress").innerText = data.address || "-";
+  document.getElementById("dStatus").innerText = data.status || "-";
+  document.getElementById("dPurpose").innerText = data.purpose || "-";
+  document.getElementById("dCourses").innerText = data.courses || "None specified";
+
+  renderPills("dSkills", toList(data.skills));
+  renderPills("dWants", toList(data.wants), "learn");
+  renderPills("dInterests", toList(data.interests), "interest");
+}
+
+function loadPage(page) {
+  if (page === "profile") {
+    openMyProfile("view");
+    return;
+  }
+  if (page === "edit") {
+    openMyProfile("edit");
+    return;
+  }
+
+  const pages = {
+    connections: "my-connections.html",
+    requests: "requests.html",
+    courses: "courses.html",
+    progress: "progress.html",
+    logout: "logout.html"
+  };
+
+  if (pages[page]) window.location.href = pages[page];
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  try {
+    showSuggestions();
+  } catch (err) {
+    console.error("Failed to render peers:", err);
+  }
+
+  document.getElementById("searchInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") searchPeers();
+  });
+
+  document.getElementById("dashEditForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const user = getCurrentUser();
+    const key = getProfileKey(user);
+
+    const updated = {
+      fullname: document.getElementById("eFullname").value.trim(),
+      email: document.getElementById("eEmail").value.trim(),
+      mobile: document.getElementById("eMobile").value.trim(),
+      state: document.getElementById("eState").value.trim(),
+      residence: document.getElementById("eResidence").value,
+      status: document.getElementById("eStatus").value,
+      address: document.getElementById("eAddress").value.trim(),
+      skills: document.getElementById("eSkills").value.trim(),
+      wants: document.getElementById("eWants").value.trim(),
+      interests: document.getElementById("eInterests").value.trim(),
+      purpose: document.getElementById("ePurpose").value,
+      courses: document.getElementById("eCourses").value.trim()
+    };
+
+    const profiles = safeRead("skillswap_profiles", {});
+    profiles[key] = updated;
+    localStorage.setItem("skillswap_profiles", JSON.stringify(profiles));
+    localStorage.setItem("profile", JSON.stringify(updated));
+
+    const interestArr = toList(updated.interests);
+    const interestMap = safeRead("skillswap_interests", {});
+    interestMap[key] = interestArr;
+    localStorage.setItem("skillswap_interests", JSON.stringify(interestMap));
+    localStorage.setItem("selectedInterests", JSON.stringify(interestArr));
+
+    openMyProfile("view");
+    document.getElementById("dashSaveBanner").classList.remove("hidden");
+  });
+});
+</script>
+
+</body>
+</html>

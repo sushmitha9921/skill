@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Swap - Skill Provider Dashboard</title>
+    <style>
+        body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; display: flex; height: 100vh; }
+        .sidebar { width: 25%; background: #1e293b; padding: 20px; border-right: 1px solid #334155; display: flex; flexDirection: column; justify-content: space-between; box-sizing: border-box; }
+        .center-panel { width: 35%; padding: 20px; border-right: 1px solid #334155; overflow-y: auto; box-sizing: border-box; }
+        .chat-panel { width: 40%; background: #0b0f19; display: flex; flex-direction: column; box-sizing: border-box; }
+        .profile-card { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .avatar { width: 45px; height: 45px; background: #6366f1; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
+        .badge { background: #22c55e; color: white; font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: bold; }
+        .request-card { background: #1e293b; border: 1px solid #334155; padding: 15px; border-radius: 8px; margin-top: 15px; cursor: pointer; transition: 0.2s; }
+        .request-card:hover { border-color: #6366f1; }
+        .btn-accept { background: #6366f1; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+        .chat-header { padding: 20px; background: #1e293b; border-bottom: 1px solid #334155; }
+        .chat-messages { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px 14px; border-radius: 8px; max-width: 70%; font-size: 14px; }
+        .msg.learner { background: #1e293b; align-self: flex-start; border: 1px solid #334155; }
+        .msg.provider { background: #6366f1; align-self: flex-end; }
+        .chat-input-area { padding: 15px; background: #1e293b; display: flex; gap: 10px; border-top: 1px solid #334155; }
+        .chat-input { flex-grow: 1; padding: 12px; border-radius: 6px; border: none; background: #0f172a; color: white; outline: none; }
+        .btn-send { background: #22c55e; color: white; border: none; padding: 0 20px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .empty-chat { display: flex; height: 100%; justify-content: center; align-items: center; color: #475569; text-align: center; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div>
+            <div class="profile-card">
+                <div class="avatar">R</div>
+                <div>
+                    <h3 style="margin:0">Robert (Mentor)</h3>
+                    <span style="color:#4ade80; font-size:12px">● Online Status Active</span>
+                </div>
+            </div>
+            <p style="font-size: 14px; color: #94a3b8;"><strong>Rating:</strong> 4.9 ★</p>
+            <p style="font-size: 14px; color: #94a3b8;"><strong>Skills:</strong> React, UI/UX, Node.js</p>
+        </div>
+        <div style="background:#334155; padding:12px; border-radius:6px; font-size:12px; color:#cbd5e1">
+            💡 <strong>Teacher Demo:</strong> Click "Accept Swap" on Ananya's request to simulate the live connection workflow.
+        </div>
+    </div>
+
+    <div class="center-panel">
+        <h3 style="color:#818cf8; margin-top:0">📩 Incoming Swap Requests</h3>
+        <p style="color:#94a3b8; font-size:13px; margin:0">Requests matching your teaching profiles.</p>
+        
+        <div class="request-card" id="requestCard">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+                <strong>Ananya S.</strong>
+                <span class="badge">96% Match</span>
+            </div>
+            <p style="font-size:13px; color:#cbd5e1; margin:10px 0">"Hi Robert! I saw your profile on SkillSwap. I really want to learn UI/UX design from you and can teach you Python backend in return!"</p>
+            <button class="btn-accept" id="acceptBtn" onclick="openDemoChat()">Accept Swap</button>
+        </div>
+    </div>
+
+    <div class="chat-panel" id="chatPanel">
+        <div class="empty-chat" id="emptyState">
+            <div>
+                <p style="font-size:24px; margin:0">💬</p>
+                <h4>No Active Chat Session</h4>
+                <p style="font-size:12px; max-width:200px">Select an incoming learner request to open the workspace logs.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openDemoChat() {
+            // Update request list appearance
+            document.getElementById('requestCard').style.background = '#312e81';
+            document.getElementById('requestCard').style.borderColor = '#6366f1';
+            document.getElementById('acceptBtn').innerText = '✓ Connected';
+            document.getElementById('acceptBtn').disabled = true;
+
+            // Render live workspace setup
+            document.getElementById('chatPanel').innerHTML = `
+                <div class="chat-header">
+                    <h4 style="margin:0">Chat Workspace: Ananya S.</h4>
+                    <span style="font-size:12px; color:#94a3b8">Secure Peer-to-Peer Swap Active</span>
+                </div>
+                <div class="chat-messages" id="msgBox">
+                    <div class="msg learner">Hi Robert! I saw your profile on SkillSwap. I really want to learn UI/UX design from you and can teach you Python backend in return!</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="replyInput" placeholder="Reply to Ananya...">
+                    <button class="btn-send" onclick="sendReply()">Send</button>
+                </div>
+            `;
+        }
+
+        function sendReply() {
+            const val = document.getElementById('replyInput').value;
+            if(!val.trim()) return;
+            
+            const div = document.createElement('div');
+            div.className = 'msg provider';
+            div.innerText = val;
+            document.getElementById('msgBox').appendChild(div);
+            document.getElementById('replyInput').value = '';
+        }
+    </script>
+</body>
+</html>

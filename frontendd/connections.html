@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Connections</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins, sans-serif;
+  background:#0f172a;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  padding:15px 20px;
+  background:#020617;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.header a{
+  color:#60a5fa;
+  text-decoration:none;
+  background:#1e293b;
+  padding:8px 14px;
+  border-radius:6px;
+  font-size:14px;
+}
+
+/* CONTAINER */
+.container{
+  max-width:750px;
+  margin:30px auto;
+  padding:0 20px;
+}
+
+/* SUMMARY BOX */
+.summary-box{
+  background:#1e293b;
+  padding:18px;
+  border-radius:10px;
+  margin-bottom:20px;
+  border-left:4px solid #2563eb;
+}
+.summary-box h2{
+  margin:0 0 6px 0;
+}
+.summary-box p{
+  margin:0;
+  color:#cbd5e1;
+}
+
+.section-heading{
+  margin:24px 0 12px 0;
+  font-size:17px;
+  color:#cbd5e1;
+}
+
+/* CONNECTION CARD */
+.connection-card{
+  background:#1e293b;
+  padding:16px;
+  border-radius:10px;
+  margin-bottom:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.peer-info h3{
+  margin:0 0 5px 0;
+}
+.peer-info p{
+  margin:0;
+  color:#93c5fd;
+  font-size:14px;
+}
+.peer-info small{
+  color:#94a3b8;
+  font-size:12px;
+}
+.open-btn{
+  padding:8px 14px;
+  border:none;
+  border-radius:6px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+.open-btn:hover{
+  background:#1d4ed8;
+}
+.sent-badge{
+  background:#334155;
+  color:#93c5fd;
+  padding:6px 12px;
+  border-radius:8px;
+  font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2 style="margin:0;">SkillSwap</h2>
+  <a href="dashboard.html">Back to Dashboard</a>
+</div>
+
+<div class="container">
+  <div class="summary-box">
+    <h2>My Connections (<span id="connectionCount">0</span>)</h2>
+    <p id="connectionSummary">You have connected with 0 people.</p>
+  </div>
+
+  <div id="connectionsList"></div>
+
+  <h3 class="section-heading">Requested To (<span id="requestedCount">0</span>)</h3>
+  <div id="requestedToSection"></div>
+</div>
+
+<script>
+function renderMyConnections() {
+  const connections = JSON.parse(localStorage.getItem("myConnections")) || [];
+  const countEl = document.getElementById("connectionCount");
+  const summaryEl = document.getElementById("connectionSummary");
+  const listEl = document.getElementById("connectionsList");
+
+  countEl.innerText = connections.length;
+  summaryEl.innerText = `You have connected with ${connections.length} ${
+    connections.length === 1 ? "person" : "people"
+  }.`;
+
+  if (connections.length === 0) {
+    listEl.innerHTML = `<p style="color:#94a3b8;">No connections yet. Connect with a peer to see them listed here.</p>`;
+  } else {
+    listEl.innerHTML = connections
+      .map(
+        (conn, index) => `
+        <div class="connection-card">
+          <div class="peer-info">
+            <h3>${conn.name}</h3>
+            <p>Connected for: <strong>${conn.skill}</strong></p>
+            <small>Connected on: ${conn.connectedAt || "Recently"}</small>
+          </div>
+          <button class="open-btn" onclick="openConnection(${index})">Open Chat & Session</button>
+        </div>
+      `
+      )
+      .join("");
+  }
+
+  renderRequestedToList();
+}
+
+function renderRequestedToList() {
+  const requestedTo = JSON.parse(localStorage.getItem("requestedTo")) || [];
+  const reqCountEl = document.getElementById("requestedCount");
+  const reqSectionEl = document.getElementById("requestedToSection");
+
+  reqCountEl.innerText = requestedTo.length;
+
+  if (requestedTo.length === 0) {
+    reqSectionEl.innerHTML = `<p style="color:#94a3b8;">No outgoing requests right now.</p>`;
+    return;
+  }
+
+  reqSectionEl.innerHTML = requestedTo
+    .map(
+      (item) => `
+      <div class="connection-card">
+        <div class="peer-info">
+          <h3>Requested to: ${item.name}</h3>
+          <p>Skill: <strong>${item.skill || "Skill Swap"}</strong></p>
+          <small>Sent on: ${item.sentAt || "Recently"}</small>
+        </div>
+        <span class="sent-badge">Request Sent</span>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function openConnection(index) {
+  const connections = JSON.parse(localStorage.getItem("myConnections")) || [];
+  const selected = connections[index];
+  if (!selected) return;
+
+  localStorage.setItem("selectedPeer", JSON.stringify(selected));
+  window.location.href = "connection-dashboard.html";
+}
+
+renderMyConnections();
+</script>
+
+</body>
+</html>

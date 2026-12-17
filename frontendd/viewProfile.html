@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>View Profile</title>
+
+<style>
+body {
+  background: #0f172a;
+  color: white;
+  font-family: Arial;
+  padding: 20px;
+}
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+}
+</style>
+</head>
+
+<body>
+
+<div style="background:#020617;padding:15px;">
+  <a href="dashboard.html" style="color:white;">🏠 Home</a>
+</div>
+
+<h2>My Profile</h2>
+
+<div class="card">
+  <p id="name">Name: </p>
+  <p id="skills">Skills: </p>
+</div>
+
+<script>
+const data = JSON.parse(localStorage.getItem("userProfile"));
+
+if(data){
+  document.getElementById("name").innerText = "Name: " + data.name;
+  document.getElementById("skills").innerText = "Skills: " + data.skills;
+} else {
+  document.getElementById("name").innerText = "No profile found!";
+}
+</script>
+
+</body>
+</html>

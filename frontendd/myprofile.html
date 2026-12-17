@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile - Skill Swap</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 28px 18px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .top-bar h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    margin: 4px 0 0 0;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .btn-primary {
+    background: #6a5acd;
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: #7c6ee6;
+  }
+
+  .btn-secondary {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+  }
+
+  .btn-secondary:hover {
+    background: #334155;
+  }
+
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  .card h3 {
+    margin: 0 0 14px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #a5b4fc;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+
+  .info-item {
+    background: #0f172a;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #293548;
+  }
+
+  .info-label {
+    font-size: 11px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+
+  .info-value {
+    font-size: 14px;
+    color: #f1f5f9;
+    word-break: break-word;
+  }
+
+  .badge-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .badge {
+    background: rgba(106, 90, 205, 0.22);
+    border: 1px solid #6a5acd;
+    color: #ddd6fe;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+
+  .badge.learn {
+    background: rgba(14, 165, 233, 0.16);
+    border-color: #0284c7;
+    color: #bae6fd;
+  }
+
+  .badge.interest {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: #059669;
+    color: #a7f3d0;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+  }
+
+  .empty-state p {
+    color: #94a3b8;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group.full-width {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #6a5acd;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .status-banner {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid #10b981;
+    color: #a7f3d0;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .hidden {
+    display: none;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="top-bar">
+    <div>
+      <h2>My Profile</h2>
+      <p class="subtitle" id="userHandle">Your personal details, skills, and selected interests</p>
+    </div>
+    <div id="topActions">
+      <button type="button" class="btn btn-primary" id="editBtn">Edit Profile</button>
+    </div>
+  </div>
+
+  <div id="saveBanner" class="status-banner hidden">Profile saved successfully!</div>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="card empty-state hidden">
+    <h3>No Profile Details Saved Yet</h3>
+    <p>Complete your profile details below or go back to the Setup Profile page.</p>
+    <button type="button" class="btn btn-primary" id="fillNowBtn">Complete Profile Here</button>
+  </div>
+
+  <!-- Profile Display View -->
+  <div id="profileView" class="hidden">
+
+    <div class="card">
+      <h3>Personal & Contact Details</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Full Name</div>
+          <div class="info-value" id="viewFullname">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Username</div>
+          <div class="info-value" id="viewUsername">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Email</div>
+          <div class="info-value" id="viewEmail">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Mobile Number</div>
+          <div class="info-value" id="viewMobile">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">State</div>
+          <div class="info-value" id="viewState">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Residence Type</div>
+          <div class="info-value" id="viewResidence">-</div>
+        </div>
+        <div class="info-item" style="grid-column: 1 / -1;">
+          <div class="info-label">Address</div>
+          <div class="info-value" id="viewAddress">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Status & Goals</h3>
+      <div class="info-

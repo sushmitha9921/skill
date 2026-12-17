@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Skill Swap</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url('https://skillswap.exchange/assets/Kids_learning_with_skill_symbols_ef49ee57-3Ohx-hgx.png') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .login-container {
+    background-color: rgba(230, 230, 250, 0.94);
+    padding: 40px;
+    border-radius: 12px;
+    width: 370px;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    box-sizing: border-box;
+  }
+
+  h2 {
+    margin-bottom: 20px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+  }
+
+  .password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+  }
+
+  .password-wrapper input {
+    margin: 0;
+    padding-right: 42px;
+  }
+
+  .toggle-password {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    width: auto;
+    padding: 4px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1;
+    color: #444;
+    cursor: pointer;
+  }
+
+  .toggle-password:hover {
+    color: #6a5acd;
+    background: none;
+  }
+
+  .field-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    min-height: 16px;
+    margin-top: -6px;
+    margin-bottom: 6px;
+  }
+
+  .error-msg {
+    color: #c62828;
+    text-align: left;
+  }
+
+  .char-hint {
+    color: #555;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  #loginMsg {
+    font-size: 13px;
+    min-height: 18px;
+    margin: 8px 0;
+    line-height: 1.4;
+  }
+
+  button[type="submit"], .primary-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background-color: #6a5acd;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button[type="submit"]:hover, .primary-btn:hover {
+    background-color: #836fff;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .links {
+    margin-top: 15px;
+    font-size: 14px;
+  }
+
+  .links a, #loginMsg a {
+    text-decoration: none;
+    color: #6a5acd;
+    font-weight: bold;
+  }
+
+  .links a:hover, #loginMsg a:hover {
+    text-decoration: underline;
+  }
+
+  /* Forgot Password Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #f5f3ff;
+    padding: 28px;
+    border-radius: 12px;
+    width: 350px;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    box-sizing: border-box;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #555;
+    cursor: pointer;
+    width: auto;
+    padding: 2px 6px;
+    margin: 0;
+  }
+
+  .modal-close:hover {
+    color: #000;
+    background: none;
+  }
+
+  #forgotMsg {
+    font-size: 13px;
+    min-height: 18px;
+    margin: 8px 0;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+  <h2>Login</h2>
+
+  <form id="loginForm">
+
+    <input
+      type="text"
+      id="username"
+      placeholder="Username (letters or letters + numbers, 3-30 chars)"
+      minlength="3"
+      maxlength="30"
+      pattern="(?=.*[A-Za-z])[A-Za-z0-9_.]{3,30}"
+      title="Use letters or letters with numbers (3-30 chars; '_' and '.' also allowed)"
+      required>
+    <div class="field-meta">
+      <span id="usernameError" class="error-msg" aria-live="polite"></span>
+      <span class="char-hint"><span id="charCount">0</span>/30</span>
+    </div>
+
+    <div class="password-wrapper">
+      <input
+        type="password"
+        id="password"
+        placeholder="Password"
+        required>
+      <button type="button" class="toggle-password" data-target="password" aria-label="Show password">👁</button>
+    </div>
+
+    <p id="loginMsg" aria-live="polite"></p>
+
+    <button type="submit" id="loginButton">
+      Login
+    </button>
+
+  </form>
+
+  <div class="links">
+
+    <p>
+      <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+    </p>
+
+    <p>
+      New User?
+      <a href="./register.html">Create Account</a>
+    </p>
+
+  </div>
+
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-backdrop" id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+  <div class="modal-box">
+    <button type="button" class="modal-close" id="closeForgotModal" aria-label="Close">&times;</button>
+    <h3 id="forgotTitle" style="margin-top: 0;">Reset Password</h3>
+    <p style="font-size: 13px; color: #555; margin-bottom: 12px;">
+      Enter your registered username or email to reset your password.
+    </p>
+
+    <form id="forgotForm">
+      <input
+        type="text"
+        id="forgotIdentifier"
+        placeholder="Username or Email"
+        required>
+
+      <div class="password-wrapper">
+        <input
+          type="password"
+          id="newPassword"
+          placeholder="New Password (min 10 chars)"
+          minlength="10"
+          maxlength="64"
+          required>
+        <button type="button" class="toggle-password" data-target="newPassword" aria-label="Show new password">👁</button>
+      </div>
+
+      <div class="password-wrapper">
+        <input
+          type="password"
+          id="confirmNewPassword"
+          placeholder="Confirm New Password"
+          required>
+        <button type="button" class="toggle-password" data-target="confirmNewPassword" aria-label="Show confirm password">👁</button>
+      </div>
+
+      <p id="forgotMsg" aria-live="polite"></p>
+
+      <button type="submit" class="primary-btn" id="resetPwdButton">Update Password</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const usernameInput = document.getElementById("username");
+const charCount = document.getElementById("charCount");
+const usernameError = document.getElementById("usernameError");
+const loginMsg = document.getElementById("loginMsg");
+const loginButton = document.getElementById("loginButton");
+
+const hasLetterRegex = /[A-Za-z]/;
+const validUsernameRegex = /^(?=.*[A-Za-z])[A-Za-z0-9_.]{3,30}$/;
+const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,64}$/;
+
+// Show / hide password toggles
+document.querySelectorAll(".toggle-password").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const input = document.getElementById(btn.dataset.target);
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "🙈" : "👁";
+        btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+});
+
+// Live username validation
+usernameInput.addEventListener("input", function() {
+    const rawValue = usernameInput.value;
+    const disallowedMatches = rawValue.match(/[^A-Za-z0-9_.]/g);
+
+    if (disallowedMatches) {
+        const uniqueBlocked = [...new Set(disallowedMatches.map(ch => ch === " " ? "space" : ch))];
+        usernameError.textContent =
+            `Not allowed: ${uniqueBlocked.join(", ")}. Use letters or letters with numbers ("_" and "." also allowed).`;
+        usernameInput.value = rawValue.replace(/[^A-Za-z0-9_.]/g, "");
+    } else if (usernameInput.value.length > 0 && !hasLetterRegex.test(usernameInput.value)) {
+        usernameError.textContent = "Use letters or letters with numbers (numbers only is not allowed).";
+    } else if (usernameInput.value.length > 0 && usernameInput.value.length < 3) {
+        usernameError.textContent = "At least 3 characters required.";
+    } else {
+        usernameError.textContent = "";
+    }
+
+    charCount.textContent = usernameInput.value.length;
+});
+
+function showNoAccountMessage(targetEl) {
+    targetEl.style.color = "#c62828";
+    targetEl.innerHTML =
+        'No user found in such name. You don\'t have an account — <a href="./register.html">Create Account</a>';
+}
+
+// Login submission
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const username = usernameInput.value.trim();
+    const password = document.getElementById("password").value;
+
+    loginMsg.textContent = "";
+
+    if (username.length < 3 || username.length > 30 || !validUsernameRegex.test(username)) {
+        usernameError.textContent = "Use 3-30 characters with letters or letters + numbers ('_' and '.' allowed).";
+        return;
+    }
+
+    if (!password) {
+        loginMsg.style.color = "#c62828";
+        loginMsg.textContent = "Please enter your password.";
+        return;
+    }
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
+
+    try {
+        const response = await fetch("http://localhost:5000/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+
+        const result = await response.json();
+
+        if (response.status === 404 ||
+            (result.message && /not found|no user|doesn't exist|does not exist/i.test(result.message))) {
+            showNoAccountMessage(loginMsg);
+            return;
+        }
+
+        if (!response.ok) {
+            loginMsg.style.color = "#c62828";
+            loginMsg.textContent = result.message || "Invalid username or password.";
+            return;
+        }
+
+        localStorage.setItem("skillswap_current_user", JSON.stringify(result.user || { username }));
+        loginMsg.style.color = "green";
+        loginMsg.textContent = "Login Successful! Redirecting...";
+
+        setTimeout(() => {
+            window.location.href = "./profile.html";
+        }, 900);
+
+    } catch (err) {
+        // Fallback check against locally saved users when backend server is offline
+        const savedUsers = JSON.parse(localStorage.getItem("skillswap_users") || "[]");
+        const matchedUser = savedUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
+
+        if (!matchedUser) {
+            showNoAccountMessage(loginMsg);
+        } else if (matchedUser.password !== password) {
+            loginMsg.style.color = "#c62828";
+            loginMsg.textContent = "Incorrect password. Try again or click Forgot Password.";
+        } else {
+            localStorage.setItem("skillswap_current_user", JSON.stringify(matchedUser));
+            loginMsg.style.color = "green";
+            loginMsg.textContent = "Login Successful! Redirecting...";
+            setTimeout(() => {
+                window.location.href = "./profile.html";
+            }, 900);
+        }
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+    }
+});
+
+// Forgot Password Modal controls
+const forgotModal = document.getElementById("forgotModal");
+const forgotMsg = document.getElementById("forgotMsg");
+const forgotForm = document.getElementById("forgotForm");
+
+document.getElementById("forgotPasswordLink").addEventListener("click", function(e) {
+    e.preventDefault();
+    forgotMsg.textContent = "";
+    forgotForm.reset();
+    document.getElementById("forgotIdentifier").value = usernameInput.value.trim();
+    forgotModal.classList.add("open");
+});
+
+document.getElementById("closeForgotModal").addEventListener("click", function() {
+    forgotModal.classList.remove("open");
+});
+
+forgotModal.addEventListener("click", function(e) {
+    if (e.target === forgotModal) {
+        forgotModal.classList.remove("open");
+    }
+});
+
+// Forgot Password submission
+forgotForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const identifier = document.getElementById("forgotIdentifier").value.trim();
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmNewPassword = document.getElementById("confirmNewPassword").value;
+    const resetBtn = document.getElementById("resetPwdButton");
+
+    if (!identifier) {
+        forgotMsg.style.color = "#c62828";
+        forgotMsg.textContent = "Please enter your username or email.";
+        return;
+    }
+
+    if (!strongPasswordRegex.test(newPassword)) {
+        forgotMsg.style.color = "#c62828";
+        forgotMsg.textContent = "Password needs 10+ chars, uppercase, lowercase, number, and special character.";
+        return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+        forgotMsg.style.color = "#c62828";
+        forgotMsg.textContent = "Passwords do not match.";
+        return;
+    }
+
+    resetBtn.disabled = true;
+    resetBtn.textContent = "Updating...";
+
+    try {
+        const response = await fetch("http://localhost:5000/api/forgot-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier, newPassword })
+        });
+
+        const result = await response.json();
+
+        if (response.status === 404 ||
+            (result.message && /not found|no user|doesn't exist|does not exist/i.test(result.message))) {
+            showNoAccountMessage(forgotMsg);
+            return;
+        }
+
+        if (!response.ok) {
+            forgotMsg.style.color = "#c62828";
+            forgotMsg.textContent = result.message || "Could not reset password.";
+            return;
+        }
+
+        forgotMsg.style.color = "green";
+        forgotMsg.textContent = "Password updated! You can now log in.";
+        setTimeout(() => forgotModal.classList.remove("open"), 1200);
+
+    } catch (err) {
+        // Fallback check against localStorage users if backend is offline
+        const savedUsers = JSON.parse(localStorage.getItem("skillswap_users") || "[]");
+        const idx = savedUsers.findIndex(
+            u => u.username.toLowerCase() === identifier.toLowerCase() ||
+                 u.email.toLowerCase() === identifier.toLowerCase()
+        );
+
+        if (idx === -1) {
+            showNoAccountMessage(forgotMsg);
+        } else {
+            savedUsers[idx].password = newPassword;
+            localStorage.setItem("skillswap_users", JSON.stringify(savedUsers));
+            forgotMsg.style.color = "green";
+            forgotMsg.textContent = "Password updated! You can now log in.";
+            setTimeout(() => forgotModal.classList.remove("open"), 1200);
+        }
+    } finally {
+        resetBtn.disabled = false;
+        resetBtn.textContent = "Update Password";
+    }
+});
+</script>
+
+</body>
+</html>

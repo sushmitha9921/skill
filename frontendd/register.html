@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register - Skill Swap</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: url('https://skillswap.exchange/assets/Kids_learning_with_skill_symbols_ef49ee57-3Ohx-hgx.png') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.register-container {
+    background: rgba(230,230,250,0.95);
+    padding: 40px;
+    border-radius: 12px;
+    width: 380px;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    box-sizing: border-box;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 8px 0;
+}
+
+.password-wrapper input {
+    margin: 0;
+    padding-right: 42px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    width: auto;
+    padding: 4px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1;
+    color: #444;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    color: #6a5acd;
+}
+
+.field-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    min-height: 16px;
+    margin-bottom: 4px;
+}
+
+.char-hint {
+    color: #555;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.error-inline {
+    color: #c62828;
+    text-align: left;
+}
+
+.strength-hint {
+    font-size: 12px;
+    text-align: left;
+    color: #555;
+    margin-bottom: 6px;
+    min-height: 16px;
+}
+
+button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #6a5acd;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 6px;
+}
+
+button[type="submit"]:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+a {
+    text-decoration: none;
+    color: #6a5acd;
+    font-weight: bold;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+#msg {
+    font-size: 13px;
+    min-height: 18px;
+    margin: 8px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="register-container">
+
+<h2>Create Account</h2>
+
+<form id="registerForm">
+
+<input type="text" id="name"
+placeholder="Full Name"
+minlength="2" maxlength="30" required>
+
+<input type="email" id="email"
+placeholder="Email Address"
+maxlength="254" required>
+
+<input type="text" id="username"
+placeholder="Username (letters or letters + numbers, 3-30 chars)"
+minlength="3" maxlength="30"
+pattern="(?=.*[A-Za-z])[A-Za-z0-9_.]{3,30}"
+title="Use letters or letters with numbers (3-30 chars; '_' and '.' also allowed)"
+required>
+<div class="field-meta">
+    <span id="usernameError" class="error-inline" aria-live="polite"></span>
+    <span class="char-hint"><span id="usernameCount">0</span>/30</span>
+</div>
+
+<div class="password-wrapper">
+    <input type="password" id="password"
+    placeholder="Create Password (min 10 chars)"
+    minlength="10" maxlength="64" required>
+    <button type="button" class="toggle-password" data-target="password" aria-label="Show password">👁</button>
+</div>
+<div id="passwordStrength" class="strength-hint" aria-live="polite"></div>
+
+<div class="password-wrapper">
+    <input type="password" id="confirmPassword"
+    placeholder="Confirm Password" required>
+    <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Show confirm password">👁</button>
+</div>
+
+<p id="msg"></p>
+
+<button type="submit" id="registerButton">
+Register
+</button>
+
+</form>
+
+<p>
+Already have an account?
+<a href="./login.html">Login Here</a>
+</p>
+
+</div>
+
+<script>
+const form = document.getElementById("registerForm");
+const msg = document.getElementById("msg");
+const usernameInput = document.getElementById("username");
+const usernameCount = document.getElementById("usernameCount");
+const usernameError = document.getElementById("usernameError");
+const passwordInput = document.getElementById("password");
+const passwordStrength = document.getElementById("passwordStrength");
+
+const hasLetterRegex = /[A-Za-z]/;
+const validUsernameRegex = /^(?=.*[A-Za-z])[A-Za-z0-9_.]{3,30}$/;
+const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,64}$/;
+
+// Show / hide password toggle buttons
+document.querySelectorAll(".toggle-password").forEach(btn => {
+    btn.addEventListener("click", function() {
+        const input = document.getElementById(btn.dataset.target);
+        const isHidden = input.type === "password";
+        input.type = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "🙈" : "👁";
+        btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+    });
+});
+
+// Live username validation + disallowed character & letter requirement message
+usernameInput.addEventListener("input", function() {
+    const rawValue = usernameInput.value;
+    const disallowedMatches = rawValue.match(/[^A-Za-z0-9_.]/g);
+
+    if (disallowedMatches) {
+        const uniqueBlocked = [...new Set(disallowedMatches.map(ch => ch === " " ? "space" : ch))];
+        usernameError.textContent =
+            `Not allowed: ${uniqueBlocked.join(", ")}. Use letters or letters with numbers ("_" and "." also allowed).`;
+        usernameInput.value = rawValue.replace(/[^A-Za-z0-9_.]/g, "");
+    } else if (usernameInput.value.length > 0 && !hasLetterRegex.test(usernameInput.value)) {
+        usernameError.textContent = "Use letters or letters with numbers (numbers only is not allowed).";
+    } else if (usernameInput.value.length > 0 && usernameInput.value.length < 3) {
+        usernameError.textContent = "At least 3 characters required.";
+    } else {
+        usernameError.textContent = "";
+    }
+
+    usernameCount.textContent = usernameInput.value.length;
+});
+
+// Live password strength check
+function getMissingPasswordRules(pwd) {
+    const missing = [];
+    if (pwd.length < 10) missing.push("at least 10 characters");
+    if (!/[A-Z]/.test(pwd)) missing.push("1 uppercase letter");
+    if (!/[a-z]/.test(pwd)) missing.push("1 lowercase letter");
+    if (!/\d/.test(pwd)) missing.push("1 number");
+    if (!/[^A-Za-z0-9]/.test(pwd)) missing.push("1 special character");
+    return missing;
+}
+
+passwordInput.addEventListener("input", function() {
+    const pwd = passwordInput.value;
+    if (!pwd) {
+        passwordStrength.textContent = "";
+        passwordStrength.style.color = "#555";
+        return;
+    }
+
+    const missing = getMissingPasswordRules(pwd);
+    if (missing.length === 0) {
+        passwordStrength.textContent = "Strong password";
+        passwordStrength.style.color = "green";
+    } else {
+        passwordStrength.textContent = "Needs: " + missing.join(", ");
+        passwordStrength.style.color = "#c62828";
+    }
+});
+
+function saveUserLocally(userObj) {
+    const savedUsers = JSON.parse(localStorage.getItem("skillswap_users") || "[]");
+    const exists = savedUsers.some(
+        u => u.username.toLowerCase() === userObj.username.toLowerCase()
+    );
+    if (!exists) {
+        savedUsers.push(userObj);
+        localStorage.setItem("skillswap_users", JSON.stringify(savedUsers));
+    }
+    return exists;
+}
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    const button = document.getElementById("registerButton");
+
+    function showError(message) {
+        msg.style.color = "red";
+        msg.textContent = message;
+    }
+
+    // NAME VALIDATION (no apostrophes)
+    if (name.length < 2 || name.length > 30) {
+        return showError("Name must contain 2 to 30 characters.");
+    }
+
+    if (!/^[\p{L}][\p{L}\s.-]*$/u.test(name)) {
+        return showError("Name can contain letters, spaces, periods and hyphens only.");
+    }
+
+    // EMAIL VALIDATION
+    if (email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return showError("Please enter a valid email address.");
+    }
+
+    // USERNAME VALIDATION (3 to 30 chars, must include at least one letter)
+    if (username.length < 3 || username.length > 30) {
+        return showError("Username must be 3-30 characters.");
+    }
+
+    if (!hasLetterRegex.test(username)) {
+        return showError("Use letters or letters with numbers for username (numbers only is not allowed).");
+    }
+
+    if (!validUsernameRegex.test(username)) {
+        return showError("Username can only use letters, numbers, \"_\" and \".\".");
+    }
+
+    // PASSWORD VALIDATION (min 10 chars + uppercase + lowercase + number + special char)
+    const missingRules = getMissingPasswordRules(password);
+    if (!passwordPattern.test(password) || missingRules.length > 0) {
+        return showError("Password needs: " + missingRules.join(", ") + ".");
+    }
+
+    if (password !== confirmPassword) {
+        return showError("Passwords do not match.");
+    }
+
+    button.disabled = true;
+    button.textContent = "Registering...";
+
+    try {
+
+        const response = await fetch("http://localhost:5000/api/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name,
+                email,
+                username,
+                password
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message);
+        }
+
+        saveUserLocally({ name, email, username, password });
+
+        msg.style.color = "green";
+        msg.textContent = result.message || "Registration successful!";
+
+        form.reset();
+        usernameCount.textContent = "0";
+        usernameError.textContent = "";
+        passwordStrength.textContent = "";
+
+        setTimeout(() => {
+            window.location.href = "./login.html";
+        }, 1200);
+
+    } catch (error) {
+
+        if (error.message === "Failed to fetch" || error.name === "TypeError") {
+            const alreadyExists = saveUserLocally({ name, email, username, password });
+            if (alreadyExists) {
+                return showError("Username already exists.");
+            }
+
+            msg.style.color = "green";
+            msg.textContent = "Registered locally! Redirecting to login...";
+            form.reset();
+            usernameCount.textContent = "0";
+            usernameError.textContent = "";
+            passwordStrength.textContent = "";
+
+            setTimeout(() => {
+                window.location.href = "./login.html";
+            }, 1200);
+        } else {
+            showError(error.message || "Registration failed.");
+        }
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Register";
+
+    }
+
+});
+</script>
+
+</body>
+</html>

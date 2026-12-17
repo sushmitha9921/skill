@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Connection Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:Poppins, sans-serif;
+  background:#0f172a;
+  color:white;
+}
+
+/* HEADER */
+.header{
+  padding:15px 20px;
+  background:#020617;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.header-left h2{
+  margin:0;
+}
+.header-left small{
+  color:#94a3b8;
+}
+.header-right{
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+.header-right a{
+  color:#60a5fa;
+  text-decoration:none;
+  font-size:14px;
+  background:#1e293b;
+  padding:8px 12px;
+  border-radius:6px;
+}
+
+/* TABS */
+.tabs{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin:15px;
+}
+.tabs button{
+  padding:10px 16px;
+  border:none;
+  border-radius:6px;
+  background:#1e293b;
+  color:white;
+  cursor:pointer;
+}
+
+/* ACTIVE TAB */
+.active{
+  background:#2563eb !important;
+}
+
+/* CONTENT */
+.section{
+  display:none;
+  padding:20px;
+  max-width:700px;
+  margin:0 auto;
+}
+.section.active{
+  display:block;
+}
+
+/* CARD */
+.card{
+  background:#1e293b;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+
+/* CHAT */
+.chat-box{
+  height:200px;
+  overflow:auto;
+  background:#020617;
+  padding:10px;
+  border-radius:6px;
+  margin-bottom:10px;
+}
+input, select{
+  padding:8px;
+  border-radius:6px;
+  border:none;
+  margin-right:8px;
+}
+button{
+  padding:8px 14px;
+  border:none;
+  border-radius:6px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h2 id="peerName"></h2>
+    <small id="peerSkill"></small>
+  </div>
+  <div class="header-right">
+    <p id="status" style="margin:0; color:#4ade80;">Connected</p>
+    <a href="my-connections.html">My Connections</a>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button onclick="showTab('chat', this)" class="active">Chat</button>
+  <button onclick="showTab('session', this)">Sessions</button>
+  <button onclick="showTab('progress', this)">Progress</button>
+  <button onclick="showTab('review', this)">Reviews</button>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="section active">
+  <div class="card">
+    <h3>Chat</h3>
+    <div class="chat-box" id="chatBox"></div>
+    <input id="msg" placeholder="Type a message...">
+    <button onclick="sendMsg()">Send</button>
+  </div>
+</div>
+
+<!-- SESSION -->
+<div id="session" class="section">
+  <div class="card">
+    <h3>Book Session</h3>
+    <input type="datetime-local" id="time">
+    <button onclick="book()">Book</button>
+    <p id="booking"></p>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress" class="section">
+  <div class="card">
+    <h3>Learning Progress</h3>
+    <p id="week">Week 1</p>
+    <button onclick="nextWeek()">Next Week</button>
+  </div>
+</div>
+
+<!-- REVIEW -->
+<div id="review" class="section">
+  <div class="card">
+    <h3>Rate Peer</h3>
+    <select id="rating">
+      <option>1</option>
+      <option>2</option>
+      <option>3</option>
+      <option>4</option>
+      <option>5</option>
+    </select>
+    <button onclick="submitRating()">Submit</button>
+    <p id="avg"></p>
+  </div>
+</div>
+
+<script>
+// LOAD PEER
+const peer = JSON.parse(localStorage.getItem("selectedPeer")) || {
+  name: "Peer",
+  skill: "General Skill Swap"
+};
+
+const skillReason = peer.skill || peer.skillWanted || peer.skillOffered || "Skill Exchange";
+
+document.getElementById("peerName").innerText = peer.name;
+document.getElementById("peerSkill").innerText = "Connected for: " + skillReason;
+
+// SAVE CONNECTION TO LOCALSTORAGE ("myConnections")
+function saveConnection(peerObj, reason) {
+  if (!peerObj || !peerObj.name || peerObj.name === "Peer") return;
+
+  let connections = JSON.parse(localStorage.getItem("myConnections")) || [];
+
+  const alreadyExists = connections.some(
+    (c) => c.name === peerObj.name && c.skill === reason
+  );
+
+  if (!alreadyExists) {
+    connections.push({
+      name: peerObj.name,
+      skill: reason,
+      connectedAt: new Date().toLocaleDateString()
+    });
+    localStorage.setItem("myConnections", JSON.stringify(connections));
+  }
+}
+
+saveConnection(peer, skillReason);
+
+// TAB SWITCH
+function showTab(tab, btn){
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+
+  document.getElementById(tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// CHAT (per peer)
+const chatKey = "chat_" + peer.name;
+let chat = JSON.parse(localStorage.getItem(chatKey)) || [];
+
+function loadChat(){
+  let box = document.getElementById("chatBox");
+  box.innerHTML = "";
+  chat.forEach(m => box.innerHTML += "<p>" + m + "</p>");
+}
+loadChat();
+
+function sendMsg(){
+  let input = document.getElementById("msg");
+  let msg = input.value.trim();
+  if (!msg) return;
+
+  chat.push("You: " + msg);
+  localStorage.setItem(chatKey, JSON.stringify(chat));
+  input.value = "";
+  loadChat();
+}
+
+// BOOKING
+function book(){
+  let t = document.getElementById("time").value;
+  if (!t) return;
+  document.getElementById("booking").innerText = "Booked: " + t;
+}
+
+// PROGRESS (per peer)
+const weekKey = "week_" + peer.name;
+let week = Number(localStorage.getItem(weekKey)) || 1;
+document.getElementById("week").innerText = "Week " + week;
+
+function nextWeek(){
+  week++;
+  localStorage.setItem(weekKey, week);
+  document.getElementById("week").innerText = "Week " + week;
+}
+
+// RATING (per peer)
+const ratingKey = "ratings_" + peer.name;
+let ratings = JSON.parse(localStorage.getItem(ratingKey)) || [];
+if (ratings.length > 0) {
+  let initialAvg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+  document.getElementById("avg").innerText = "Average: " + initialAvg.toFixed(1);
+}
+
+function submitRating(){
+  let r = Number(document.getElementById("rating").value);
+  ratings.push(r);
+  localStorage.setItem(ratingKey, JSON.stringify(ratings));
+
+  let avg = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+  document.getElementById("avg").innerText = "Average: " + avg.toFixed(1);
+}
+</script>
+
+</body>
+</html>
